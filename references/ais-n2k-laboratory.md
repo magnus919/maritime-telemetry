@@ -68,6 +68,19 @@ python3 -m venv /tmp/ais-decode-venv
 Use a new temporary venv path if that path already belongs to other work.
 The lock pins `@signalk/n2k-signalk4.7.0`, schema1.8.2 and
 `signalk-n2kais-to-nmea0183 2.0.3` plus transitive packages. Node26.10.0 was used.
+The lockfile now resolves the existing transitive dependency constraints to
+`semver` 7.8.6 and `ws` 6.2.9. These are compatible patch updates; no direct
+Signal K package or dependency major version changed. Run the CI audit before
+running the offline lab:
+
+```sh
+npm audit --prefix examples/ais-n2k-lab --omit=dev --audit-level=moderate
+```
+
+The offline Python suite checks both minimum patched versions in the lockfile;
+the registry audit remains authoritative for newly published advisories. Review
+that regression check when changing dependency major versions. The observations
+below refer to the original recorded experiment, not a new vessel test.
 The fake app declares server2.33.0 solely for the plugin's field-naming contract;
 this run does **not** boot a server. Actual plugin start/stop hooks are tested on an
 in-process EventEmitter, twice per trial, verifying no listener remains after stop.

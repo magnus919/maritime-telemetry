@@ -11,6 +11,21 @@ ROOT=Path(__file__).resolve().parent.parent
 
 
 class AISFixtures(unittest.TestCase):
+    def test_ais_lab_transitive_patch_floors(self):
+        # The supported dependency major lines are selected by the pinned
+        # Signal K packages. A lock refresh must not regress these patch floors.
+        lock=json.loads((ROOT/'examples/ais-n2k-lab/package-lock.json').read_text())
+        floors={'semver':(7,8,6),'ws':(6,2,7)}
+        for name,floor in floors.items():
+            with self.subTest(package=name):
+                versions=[entry['version'] for path,entry in lock['packages'].items()
+                          if path.endswith('/node_modules/'+name) or path=='node_modules/'+name]
+                self.assertTrue(versions, f'{name} must be present in the lab lockfile')
+                for value in versions:
+                    version=tuple(map(int,value.split('.')))
+                    self.assertEqual(version[0],floor[0], 'Review the patch floor when changing major versions')
+                    self.assertGreaterEqual(version,floor)
+
     def test_frozen_fixture_generation(self):
         self.assertEqual((ROOT/'fixtures/ais-n2k.raw').read_text().splitlines(),raw_rows())
         self.assertEqual((ROOT/'fixtures/ais-n2k.candump').read_text().splitlines(),list(can_frames()))
